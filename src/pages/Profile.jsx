@@ -1,8 +1,6 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
 function Profile() {
   const navigate = useNavigate();
 
@@ -27,48 +25,19 @@ function Profile() {
     }));
   }
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
-
-    try {
-      setLoading(true);
-      setMessage("");
-
-      const updateData = {
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-      };
-
-      if (formData.password.trim()) {
-        updateData.password = formData.password;
-      }
-      const response = await axios.patch(`/api/auth/update/${user.id}`,
-        updateData
-      );
-      console.log(updateData)
-
-      const updatedUser = response.data.updateUser;
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ ...user, ...updatedUser,id: updatedUser._id || updatedUser.id,})
-      );
-
-      setFormData((prev) => ({
-        ...prev,
-        password: "",
-      }));
-
-      setMessage("Profile updated successfully!");
-
-    } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Failed to update profile"
-      );
-    } finally {
-      setLoading(false);
-    }
+    setLoading(true);
+    const updatedUser = {
+      ...user,
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+    };
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    setFormData((prev) => ({ ...prev, password: "" }));
+    setMessage("Profile updated successfully!");
+    setLoading(false);
   }
 
   return (

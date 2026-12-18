@@ -1,13 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import "../App.css";
 
-const STAFF_API = "http://localhost:3000/api/userRoles/staff";
-const CUSTOMERS_API = "http://localhost:3000/api/customers";
-
 function Users_roles() {
-    const [usersOrders, setUsersOrders] = useState([]);
-    const [usersCustomerOrders, setUsersCustomerOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [usersOrders, setUsersOrders] = useState([
+        { id: 1, name: "Rafiq Khan", address: "rafiq@example.com", role: "Owner", scop: "All restaurants", status: "active", lastActive: "Just now" },
+        { id: 2, name: "Maryam S.", address: "maryam@example.com", role: "Manager", scop: "Herat Kitchen", status: "manager", lastActive: "2 hours ago" },
+    ]);
+    const [usersCustomerOrders, setUsersCustomerOrders] = useState([
+        { id: 1, name: "Ahmad", phone: "+93 700 000 111", orders: 12, spent: "AFN 4,820", status: "active" },
+        { id: 2, name: "Sara", phone: "+93 700 000 222", orders: 5, spent: "AFN 1,650", status: "active" },
+    ]);
+    const [loading, setLoading] = useState(false);
 
     const [isInviteOpen, setIsInviteOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -23,47 +26,6 @@ function Users_roles() {
     });
 
 
-    function getAuthHeaders() {
-        const token = localStorage.getItem("token");
-        return {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        };
-    }
-
-    useEffect(() => {
-        async function fetchData() {
-            try {
-                setLoading(true);
-                const [staffRes, customerRes] = await Promise.all([
-                    fetch(STAFF_API, { headers: getAuthHeaders() }),
-                    fetch(CUSTOMERS_API, { headers: getAuthHeaders() }),
-                ]);
-
-                const staffData = await staffRes.json();
-                const customerData = await customerRes.json();
-
-                if (!staffRes.ok) {
-                    throw new Error(staffData.message || "Failed to fetch staff");
-                }
-                if (!customerRes.ok) {
-                    throw new Error(customerData.message || "Failed to fetch customers");
-                }
-
-                setUsersOrders(Array.isArray(staffData) ? staffData : staffData.staff || []);
-                setUsersCustomerOrders(
-                    Array.isArray(customerData) ? customerData : customerData.customers || []
-                );
-            } catch (err) {
-                console.error("Error fetching users & roles data:", err);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        fetchData();
-    }, []);
-
     function handleInviteChange(e) {
         const { name, value } = e.target;
         if (name === "role") {
@@ -77,7 +39,7 @@ function Users_roles() {
         }
     }
 
-    async function handleInviteSubmit(e) {
+    function handleInviteSubmit(e) {
         e.preventDefault();
         setInviteError("");
 
@@ -86,46 +48,28 @@ function Users_roles() {
             return;
         }
 
-        try {
-            setSubmitting(true);
-            const res = await fetch(STAFF_API, {
-                method: "POST",
-                headers: getAuthHeaders(),
-                body: JSON.stringify({
-                    ...inviteForm,
-                    name: inviteForm.name.trim(),
-                    address: inviteForm.address.trim(),
-                    scop: inviteForm.scop.trim(),
-                }),
-            });
-
-            const data = await res.json();
-
-            if (!res.ok) {
-                setInviteError(data.message || "Failed to add staff member.");
-                return;
-            }
-
-            if (data.staff) {
-                setUsersOrders((prev) => [data.staff, ...prev]);
-            }
-
-            setInviteForm({
-                name: "",
-                address: "",
-                role: "Staff",
-                scop: "",
-                status: "staff",
-                lastActive: "Just now",
-                manage: "Edit",
-            });
-            setIsInviteOpen(false);
-        } catch (err) {
-            console.error("Add staff error:", err);
-            setInviteError("Unable to connect to the server.");
-        } finally {
-            setSubmitting(false);
-        }
+        setSubmitting(true);
+        setUsersOrders((prev) => [
+            {
+                id: Date.now(),
+                ...inviteForm,
+                name: inviteForm.name.trim(),
+                address: inviteForm.address.trim(),
+                scop: inviteForm.scop.trim(),
+            },
+            ...prev,
+        ]);
+        setInviteForm({
+            name: "",
+            address: "",
+            role: "Staff",
+            scop: "",
+            status: "staff",
+            lastActive: "Just now",
+            manage: "Edit",
+        });
+        setIsInviteOpen(false);
+        setSubmitting(false);
     }
 
     const statusStyles = {

@@ -18,7 +18,7 @@ function AdminLayout() {
         <Navbar title={pageTitle} />
         <TabletNavbar  />
         <div className="flex min-h-[calc(100vh-80px)] flex-col">
-          <main className="w-full flex-1 p-4 md:p-6">
+          <main className="w-full flex-1 px-3 py-4 sm:px-4 md:px-6 md:py-6">
             <Outlet />
           </main>
           <Footer setPageTitle={setPageTitle} className = "block sm:hidden" />

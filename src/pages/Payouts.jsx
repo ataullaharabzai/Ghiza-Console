@@ -1,27 +1,12 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 
 function Payouts() {
-    const [payoutsOrders, setPayoutsOrders] = useState([])
+    const [payoutsOrders, setPayoutsOrders] = useState([
+        { id: 1, period: "Dec 10 - Dec 16", gross: "AFN 620,000", platformfee: "AFN 124,000", net: "AFN 496,000", status: "Scheduled" },
+        { id: 2, period: "Dec 3 - Dec 9", gross: "AFN 580,000", platformfee: "AFN 116,000", net: "AFN 464,000", status: "Paid" },
+    ])
     const [nextPayout, setNextPayout] = useState("AFN 0");
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        fetch("http://localhost:3000/api/payouts", { credentials: "include" })
-            .then((response) => {
-                if (!response.ok) throw new Error("Failed to fecth payoutes")
-                return response.json()
-            })
-            .then((data) => {
-
-                setPayoutsOrders(data.PayoutsOrders || [])
-                setNextPayout(data.nextPayoutAmount || "AFN 0");
-                setLoading(false)
-            })
-            .catch((error) => {
-                console.error(error);
-                setLoading(false);
-            });
-    }, []);
+    const [loading, setLoading] = useState(false);
 
     const statusStyles = {
         Paid: "bg-(--ok-bg) text-(--ok)",
@@ -31,7 +16,7 @@ function Payouts() {
       if (loading) return <p className="p-5 text-sm text-(--muted)">Loading payouts...</p>;
     return (
         <div className='flex flex-col'>
-            <div className='flex justify-between items-center bg-(--brand) p-5 rounded-2xl'>
+            <div className='flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center bg-(--brand) p-4 sm:p-5 rounded-2xl'>
                 <div className='text-(--white)'>
                     <p >NEXT PAYOUT • MONDAY</p>
                     <h1 className='text-3xl font-semibold my-1'>AFN 532,875</h1>

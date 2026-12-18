@@ -6,7 +6,7 @@ function Navbar({title}) {
   console.log(title)
   return (
     <>
-    <nav className='hidden md:flex h-20 px-2 bg-(--white) justify-between items-center '>
+    <nav className='hidden md:flex h-20 px-4 bg-(--white) justify-between items-center '>
       <div className='flex flex-wrap gap-2 items-center'>
         <h1 className='font-bold text-xl'>{title}</h1>
         <h2 className='text-md   bg-(--dark) text-(--white) rounded-xl px-2'>super admin</h2>
@@ -18,7 +18,7 @@ function Navbar({title}) {
     </nav>
 
     {/* MOBILE  */}
-     <nav className='flex md:hidden h-20 px-2 bg-(--white) justify-between items-center '>
+     <nav className='flex md:hidden h-16 px-3 bg-(--white) justify-between items-center '>
       <div className='flex flex-col flex-wrap  text-justify'>
         <p className='text-(--muted) text-sm'>All 55 restaurants</p>
         <h1 className='font-bold text-lg'>{title}</h1>

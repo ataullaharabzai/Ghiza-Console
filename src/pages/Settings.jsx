@@ -1,9 +1,17 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SwitchButton from "../components/SwitchButton";
 
 export default function Settings() {
-    const [days, setDays] = useState([]);
+    const [days, setDays] = useState([
+        { day: "Monday", hours: "8:00 AM - 10:00 PM" },
+        { day: "Tuesday", hours: "8:00 AM - 10:00 PM" },
+        { day: "Wednesday", hours: "8:00 AM - 10:00 PM" },
+        { day: "Thursday", hours: "8:00 AM - 10:00 PM" },
+        { day: "Friday", hours: "8:00 AM - 11:00 PM" },
+        { day: "Saturday", hours: "9:00 AM - 11:00 PM" },
+        { day: "Sunday", hours: "9:00 AM - 10:00 PM" },
+    ]);
     const [saved, setSaved] = useState(false);
      const [restaurant, setRestaurant] = useState({
         name: "Kowata Kabab House",
@@ -11,16 +19,6 @@ export default function Settings() {
         prepTime: "25 - 35 min",
         minimumOrder: " 200",
     });
-
-    useEffect(() =>{
-        fetch("/src/data/data.json")
-        .then((respons)=> respons.json())
-        .then((data)=> {
-            setDays(data.days)
-        })
-        .catch((error) =>console.error(error));
-    }, [])
-   
 
 
     const updateField = (field, value) => {
@@ -31,7 +29,7 @@ export default function Settings() {
     return (
 
         <div className="min-w-0 md:flex-col">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:p-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <section className="rounded-xl border border-(--border-color) bg-(--white) p-4">
                     <h2 className="mb-3 text-sm font-medium">Restaurant profile</h2>
                     <div className="relative mb-3 flex h-20 items-end rounded-lg bg-linear-to-r from-sky-700 to-sky-900 p-2">

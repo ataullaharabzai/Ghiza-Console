@@ -8,7 +8,7 @@ function Dashboard() {
   return (
     <div className=''>
       {/* CARDS STATE */}
-      <div className='grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4'>
         <StateCard title={`Order today`} amount={`4644`} percentage={`-3% vs yesterdaya`} className={``} />
         <StateCard title={`CMV this week`} amount={`AFN 3,902`} percentage={`+20%`} />
         <StateCard  title={`Live restaurants`} amount={`111`} percentage={`2 awaiting approval`} />
@@ -16,9 +16,9 @@ function Dashboard() {
       </div>
       {/* ORDERS PER DAY  */}
       <div className='grid grid-cols-1 gap-5 md:grid-cols-[2fr_1.25fr] my-6'>
-        <div className='rounded-[20px] bg-white p-7.5 shadow-[0.5px_0.5px_2px_black]'>
+        <div className='rounded-2xl bg-white p-4 sm:p-6 shadow-sm'>
           <span className='font-medium'>Orders per day</span>
-          <div className="grid grid-cols-7 items-end gap-6.25 sm:grid-cols-7 lg:grid-cols-7">
+          <div className="mt-4 grid grid-cols-7 items-end gap-2 sm:gap-4 lg:gap-6">
             <DayCard day = "Mon" className="h-20 w-full p-3 bg-blue-300" />
             <DayCard day = "Tue" className="h-24 w-full p-3 bg-blue-300" />
             <DayCard day = "Wed" className="h-28 w-full p-3 bg-blue-300" />

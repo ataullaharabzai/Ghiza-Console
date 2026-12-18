@@ -1,33 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 function Table() {
-
-    const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        fetch("http://localhost:3000/api/dashboard")
-            .then((response) => {
-                if (!response.ok) throw new Error("Fieled to fetch recently orders");
-                return response.json()
-            })
-            .then((data) => {
-                if (Array.isArray(data)) {
-                    setOrders(data);
-                }
-                else if (data & Array.isArray(data.orders)) {
-                    setOrders(data.orders)
-                }else{
-                    setOrders([])
-                }
-                setLoading(false)
-                console.log(data)
-            })
-            .catch((error) => {
-                setError(error.message);
-                setLoading(false)
-            });
-    }, []);
+    const [orders] = useState([
+        { id: "#SF-5455", customer: "Khan", mode: "Delivery", placed: "12 min ago", total: "AFN 250", status: "Preparing" },
+        { id: "#SF-5454", customer: "Ahmad", mode: "Pickup", placed: "25 min ago", total: "AFN 420", status: "Ready" },
+    ]);
+    const [loading] = useState(false);
+    const [error] = useState(null);
 
     const statusStyles = {
         Preparing: "bg-blue-100 text-blue-700",

@@ -1,13 +1,14 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { RxCross2 } from "react-icons/rx";
 import "../App.css";
 
-const API_BASE = "http://localhost:3000/api/restaurants";
-
 function Restaurants() {
-  const [restaurants, setRestaurants] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [restaurants, setRestaurants] = useState([
+    { _id: "rest-1", hotal: "Kowata Kabab House", address: "Share-e-Naw, Kabul", owner: "Rafiq Khan", orders: 84, status: "Live" },
+    { _id: "rest-2", hotal: "Herat Kitchen", address: "Herat City", owner: "Maryam S.", orders: 36, status: "Pending" },
+  ]);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -29,47 +30,6 @@ function Restaurants() {
     Pending: "bg-(--new-bg) text-(--new-color)",
   };
 
-  function getAuthHeaders() {
-    const token = localStorage.getItem("token");
-
-    return {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
-  }
-
-  // Fetch Restaurants
-  useEffect(() => {
-    async function fetchRestaurants() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const res = await fetch(API_BASE, {
-          headers: getAuthHeaders(),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          setError(data.message || "Failed to load restaurants.");
-          return;
-        }
-
-        setRestaurants(
-          Array.isArray(data.restaurants) ? data.restaurants : []
-        );
-      } catch (err) {
-        console.error("Fetch restaurants error:", err);
-        setError("Unable to connect to the server.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchRestaurants();
-  }, []);
-
   // Handle Input Changes
   function handleChange(e) {
     const { name, value } = e.target;
@@ -81,7 +41,7 @@ function Restaurants() {
   }
 
   // Add Restaurant
-  async function handleAddRestaurant(e) {
+  function handleAddRestaurant(e) {
     e.preventDefault();
     setError("");
 
@@ -94,105 +54,38 @@ function Restaurants() {
       return;
     }
 
-    try {
-      setSubmitting(true);
-
-      const res = await fetch(`${API_BASE}/add`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Failed to add restaurant.");
-        return;
-      }
-
-      if (data.restaurant) {
-        setRestaurants((prev) => [data.restaurant, ...prev]);
-      }
-
-      setFormData({
-        hotal: "",
-        address: "",
-        owner: "",
-        status: "Pending",
-      });
-
-      setShowAddModal(false);
-    } catch (err) {
-      console.error("Add restaurant error:", err);
-      setError("Unable to connect to the server.");
-    } finally {
-      setSubmitting(false);
-    }
+    setSubmitting(true);
+    setRestaurants((prev) => [
+      { _id: `rest-${Date.now()}`, ...formData, orders: 0 },
+      ...prev,
+    ]);
+    setFormData({ hotal: "", address: "", owner: "", status: "Pending" });
+    setShowAddModal(false);
+    setSubmitting(false);
   }
 
   // Update Restaurant Status
-  async function handleStatusUpdate(id, newStatus) {
-    try {
-      setError("");
-      setUpdatingId(id);
-
-      const res = await fetch(`${API_BASE}/${id}`, {
-        method: "PATCH",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Failed to update status.");
-        return;
-      }
-
-      setRestaurants((prev) =>
-        prev.map((item) =>
-          item._id === id ? data.restaurant : item
-        )
-      );
-    } catch (err) {
-      console.error("Update status error:", err);
-      setError("Unable to connect to the server.");
-    } finally {
-      setUpdatingId(null);
-    }
+  function handleStatusUpdate(id, newStatus) {
+    setError("");
+    setUpdatingId(id);
+    setRestaurants((prev) =>
+      prev.map((item) =>
+        item._id === id ? { ...item, status: newStatus } : item
+      )
+    );
+    setUpdatingId(null);
   }
 
   // Delete Restaurant
-  async function handleDelete(id) {
+  function handleDelete(id) {
     if (!window.confirm("Are you sure you want to delete this restaurant?")) {
       return;
     }
 
-    try {
-      setError("");
-      setDeletingId(id);
-
-      const res = await fetch(`${API_BASE}/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Failed to delete restaurant.");
-        return;
-      }
-
-      setRestaurants((prev) =>
-        prev.filter((item) => item._id !== id)
-      );
-    } catch (err) {
-      console.error("Delete restaurant error:", err);
-      setError("Unable to connect to the server.");
-    } finally {
-      setDeletingId(null);
-    }
+    setError("");
+    setDeletingId(id);
+    setRestaurants((prev) => prev.filter((item) => item._id !== id));
+    setDeletingId(null);
   }
 
   // Restaurant Status Buttons

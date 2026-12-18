@@ -1,13 +1,21 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import "../index.css";
 import "../App.css";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
-const API_URL = "http://localhost:3000/api/orders";
-
 function Orders() {
-  const [orders, setOrders] = useState([]);
+  const [orders, setOrders] = useState([
+    {
+      _id: "order-1",
+      orderCode: "#SF-5454",
+      customer: "Ahmad",
+      item: "Chapli Kabab",
+      desc: "Extra sauce",
+      payment: "HesabPay",
+      total: 420,
+      status: "Accepted",
+      createdAt: new Date().toISOString(),
+    },
+  ]);
   const [status, setStatus] = useState("pending");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -23,67 +31,24 @@ function Orders() {
     total: 250,
   });
 
-  const fetchOrders = async () => {
-    try {
-      const response = await axios.get(API_URL);
-      //  backend returns { success: true, orders: [...] }
-      setOrders(response.data.orders || []);
-    } catch (error) {
-      console.error("Failed to fetch orders:", error);
-    }
+  const handleAccept = () => {
+    setIsLoading(true);
+    setOrders((prevOrders) => [
+      { ...currentOrder, _id: "order-current", status: "Accepted", createdAt: new Date().toISOString() },
+      ...prevOrders,
+    ]);
+    setStatus("accepted");
+    setIsLoading(false);
   };
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  // Send data to saveOrder controller
-  const handleAccept = async () => {
+  const handleRejectAndRefund = () => {
     setIsLoading(true);
-    try {
-      const payload = {
-        orderCode: currentOrder.orderCode,
-        customer: currentOrder.customer,
-        item: currentOrder.item,
-        payment: currentOrder.payment,
-        total: currentOrder.total,
-        desc: currentOrder.desc,
-        status: "Accepted",
-      };
-
-      const response = await axios.post(API_URL, payload);
-
-      // backend returns { message: "...", newOrder: {...} }
-      setOrders((prevOrders) => [response.data.newOrder, ...prevOrders]);
-      setStatus("accepted");
-    } catch (error) {
-      console.error("Failed to save order:", error.response?.data || error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRejectAndRefund = async () => {
-    setIsLoading(true);
-    try {
-      const payload = {
-        orderCode: currentOrder.orderCode,
-        customer: currentOrder.customer,
-        item: currentOrder.item,
-        payment: currentOrder.payment,
-        total: currentOrder.total,
-        desc: currentOrder.desc,
-        status: "Refunded",
-      };
-
-      const response = await axios.post(API_URL, payload);
-      setOrders((prevOrders) => [response.data.newOrder, ...prevOrders]);
-      setStatus("rejected");
-    } catch (error) {
-      console.error("Failed to reject order:", error.response?.data || error);
-    } finally {
-      setIsLoading(false);
-    }
+    setOrders((prevOrders) => [
+      { ...currentOrder, _id: "order-current", status: "Refunded", createdAt: new Date().toISOString() },
+      ...prevOrders,
+    ]);
+    setStatus("rejected");
+    setIsLoading(false);
   };
 
   return (

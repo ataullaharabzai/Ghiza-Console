@@ -1,11 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "../App.css";
-import api from "../api/axios";
-
-const LOGIN_API = "http://localhost:3000/api/auth/login";
-const SIGNUP_API = "http://localhost:3000/api/auth/register";
-
 function Login() {
   const [isSignup, setIsSignup] = useState(false);
   const [formData, setFormData] = useState({name: "", email: "", password: "", phone: ""});
@@ -22,7 +17,7 @@ function Login() {
     }));
   }
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
     setError("");
 
@@ -43,61 +38,18 @@ function Login() {
       return;
     }
 
-    try {
-      setLoading(true);
-      const endpoint = isSignup ? SIGNUP_API : LOGIN_API;
-
-     const payload = isSignup
-  ? { name: name.trim(), email: email.trim(), password, phone: phone.trim() }
-  : { email: email.trim(), password };
-
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Something went wrong.");
-        return;
-      }
-
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-
-        if (data.user) {
-          localStorage.setItem("user", JSON.stringify(data.user));
-        }
-
-        localStorage.setItem("isLoggedIn", "true");
-
-        navigate("/", { replace: true });
-      } else if (isSignup) {
-
-        setIsSignup(false);
-        setFormData({
-          name: "",
-          email: email,
-          password: "",
-          phone: ""
-        });
-
-        setError("Account created successfully. Please log in.");
-      } else {
-        setError("Login response did not contain an authentication token.");
-      }
-
-    } catch (error) {
-      console.error("Authentication error:", error);
-      setError("Unable to connect to the server.");
-    } finally {
-      setLoading(false);
+    setLoading(true);
+    if (isSignup) {
+      setIsSignup(false);
+      setFormData({ name: "", email: email.trim(), password: "", phone: "" });
+      setError("Account created locally. Please log in.");
+    } else {
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("token", "frontend-only");
+      localStorage.setItem("user", JSON.stringify({ name: name || "Rafiq Khan", email: email.trim(), phone }));
+      navigate("/", { replace: true });
     }
+    setLoading(false);
   }
 
   return (

@@ -1,69 +1,24 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { RxCross2 } from "react-icons/rx";
 
-const API_BASE = "http://localhost:3000/api/reviews";
-
 function Reviews() {
-  const [reviews, setReviews] = useState([]);
+  const [reviews, setReviews] = useState([
+    { _id: "review-1", customerName: "Ahmad", rating: 5, orderId: "5455", comment: "Great food and fast delivery.", replied: false, createdAt: new Date().toISOString() },
+    { _id: "review-2", customerName: "Sara", rating: 4, orderId: "5448", comment: "Very tasty, thank you.", replied: true, reply: "Thank you for your feedback!", createdAt: new Date().toISOString() },
+  ]);
 
   const [stats, setStats] = useState({
-    totalReviews: 0, averageRating: "0.0", awaitingReply: 0,
+    totalReviews: 2, averageRating: "4.5", awaitingReply: 1,
   });
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   // Reply modal state
   const [selectedReview, setSelectedReview] = useState(null);
   const [replyText, setReplyText] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  // Authentication Headers
-  function getAuthHeaders() {
-    const token = localStorage.getItem("token");
-
-    return {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
-  }
-
-  // Fetch Reviews
-  useEffect(() => {
-    async function fetchReviews() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const res = await fetch(API_BASE, {
-          headers: getAuthHeaders(),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          setError(data.message || "Failed to load reviews.");
-          return;
-        }
-
-        setReviews(
-          Array.isArray(data.reviews) ? data.reviews : []
-        );
-
-        if (data.stats) {
-          setStats(data.stats);
-        }
-      } catch (err) {
-        console.error("Fetch reviews error:", err);
-        setError("Unable to connect to the server.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchReviews();
-  }, []);
 
   // Open Reply Modal
   function openReplyModal(review) {
@@ -82,7 +37,7 @@ function Reviews() {
   }
 
   // Submit Reply
-  async function handleReplySubmit(e) {
+  function handleReplySubmit(e) {
     e.preventDefault();
 
     if (!replyText.trim() || !selectedReview) {
@@ -90,51 +45,21 @@ function Reviews() {
       return;
     }
 
-    try {
-      setSubmitting(true);
-      setError("");
-
-      const res = await fetch(
-        `${API_BASE}/${selectedReview._id}/reply`,
-        {
-          method: "PATCH",
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            reply: replyText.trim(),
-          }),
-        }
-      );
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Failed to submit reply.");
-        return;
-      }
-
-      const updatedReview = data.review;
-
-      const updatedList = reviews.map((r) =>
-        r._id === selectedReview._id ? updatedReview : r
-      );
-
-      setReviews(updatedList);
-
-      setStats((prev) => ({
-        ...prev,
-        awaitingReply: updatedList.filter(
-          (r) => !r.replied
-        ).length,
-      }));
-
-      setSelectedReview(null);
-      setReplyText("");
-    } catch (err) {
-      console.error("Reply error:", err);
-      setError("Unable to connect to the server.");
-    } finally {
-      setSubmitting(false);
-    }
+    setSubmitting(true);
+    setError("");
+    const updatedList = reviews.map((review) =>
+      review._id === selectedReview._id
+        ? { ...review, reply: replyText.trim(), replied: true }
+        : review
+    );
+    setReviews(updatedList);
+    setStats((prev) => ({
+      ...prev,
+      awaitingReply: updatedList.filter((review) => !review.replied).length,
+    }));
+    setSelectedReview(null);
+    setReplyText("");
+    setSubmitting(false);
   }
 
   // Format Review Date

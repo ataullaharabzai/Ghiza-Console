@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import SwitchButton from "../components/SwitchButton";
-
-const API_BASE = "http://localhost:3000/api/discounts";
-
 
 function Discounts() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [fetching, setFetching] = useState(true);
-    const [discounts, setDiscounts] = useState([]);
+    const [fetching, setFetching] = useState(false);
+    const [discounts, setDiscounts] = useState([
+        { _id: "discount-1", code: "JUMA15", discount_type: "Percentage", val: 15, cap: 300, date: "2026-12-31", live: true, redeemed: 24 },
+    ]);
     const [formData, setFormData] = useState({
         code: "",
         discount_type: "Percentage",
@@ -17,41 +16,6 @@ function Discounts() {
         date: "",
         live: true,
     });
-
-    function getAuthHeaders() {
-        const token = localStorage.getItem("token");
-        console.log(token)
-        return {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        };
-    }
-
-    useEffect(() => {
-        async function fetchDiscounts() {
-            try {
-                setFetching(true);
-                const res = await fetch(`${API_BASE}`, {
-                    headers: getAuthHeaders(),
-                });
-                const data = await res.json();
-
-                if (!res.ok) {
-                    setError(data.message || "Failed to load discount codes.");
-                    return;
-                }
-
-                setDiscounts(Array.isArray(data.discounts) ? data.discounts : []);
-            } catch (err) {
-                console.error("Could not load discount items:", err);
-                setError("Unable to connect to the server.");
-            } finally {
-                setFetching(false);
-            }
-        }
-
-        fetchDiscounts();
-    }, []);
 
     function handleChange(e) {
         const { name, value } = e.target;
@@ -62,7 +26,7 @@ function Discounts() {
     }
 
     // 2. Create a new discount code
-    async function handleSubmit(e) {
+    function handleSubmit(e) {
         e.preventDefault();
         setError("");
 
@@ -76,83 +40,27 @@ function Discounts() {
             return;
         }
 
-        try {
-            setLoading(true);
-            const payload = {
-                code: formData.code.trim().toUpperCase(),
-                discount_type: formData.discount_type,
-                val: Number(formData.val),
-                cap: Number(formData.cap),
-                date: formData.date,
-                live: formData.live,
-            };
-
-            const res = await fetch(`${API_BASE}/create`, {
-                method: "POST",
-                headers: getAuthHeaders(),
-                body: JSON.stringify(payload),
-            });
-
-
-            const data = await res.json();
-
-            if (!res.ok) {
-                setError(data.message || "Could not create discount code.");
-                return;
-            }
-
-            if (data.discount) {
-                setDiscounts((prev) => [data.discount, ...prev]);
-            }
-
-            setFormData({
-                code: "",
-                discount_type: "Percentage",
-                val: "",
-                cap: "",
-                date: "",
-                live: true,
-            });
-        } catch (err) {
-            console.error("Create discount error:", err);
-            setError("Unable to connect to the server.");
-        } finally {
-            setLoading(false);
-        }
+        setLoading(true);
+        setDiscounts((prev) => [{
+            _id: `discount-${Date.now()}`,
+            code: formData.code.trim().toUpperCase(),
+            discount_type: formData.discount_type,
+            val: Number(formData.val),
+            cap: Number(formData.cap),
+            date: formData.date,
+            live: formData.live,
+            redeemed: 0,
+        }, ...prev]);
+        setFormData({ code: "", discount_type: "Percentage", val: "", cap: "", date: "", live: true });
+        setLoading(false);
     }
 
     // 3. Toggle live status in backend
-    async function handleToggleLive(item) {
+    function handleToggleLive(item) {
         const updatedLive = !item.live;
-
-        // Optimistic UI update
         setDiscounts((prev) =>
             prev.map((d) => (d._id === item._id ? { ...d, live: updatedLive } : d))
         );
-
-        try {
-            const res = await fetch(`${API_BASE}/${item._id}`, {
-                method: "PATCH", // Change to "PUT" if your router uses router.put("/:id", ...)
-                headers: getAuthHeaders(),
-                body: JSON.stringify({ live: updatedLive }),
-            });
-
-            const data = await res.json();
-
-            if (!res.ok) {
-                // Revert on failure
-                setDiscounts((prev) =>
-                    prev.map((d) => (d._id === item._id ? { ...d, live: item.live } : d))
-                );
-                setError(data.message || "Failed to update discount status.");
-            }
-        } catch (err) {
-            console.error("Toggle status error:", err);
-            setDiscounts((prev) =>
-                prev.map((d) => (d._id === item._id ? { ...d, live: item.live } : d))
-            );
-            setError("Unable to connect to the server.");
-        }
     }
 
     return (

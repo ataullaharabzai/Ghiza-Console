@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import "../App.css";
 import SwitchButton from "../components/SwitchButton";
 import { RxCross2 } from "react-icons/rx";
 
-const ADD_ITEM = "http://localhost:3000/api/item/addItem";
-const GET_ITEM = "http://localhost:3000/api/item/getItems";
-
 function Menu() {
   const [add, setAdd] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [userData, setUserData] = useState([
+    { id: 1, section: "Main course", itemName: "Chapli Kabab", desc: "Traditional beef kebab", price: 250, status: "Available" },
+    { id: 2, section: "Sides", itemName: "Fresh Salad", desc: "Seasonal vegetables", price: 80, status: "Available" },
+  ]);
   const [formData, setFormData] = useState({
     section: "",
     itemName: "",
@@ -19,32 +19,22 @@ function Menu() {
     inStock: true
   });
 
-  useEffect(() => {
-    async function fetchMenu() {
-      try {
-        const token = localStorage.getItem("token");
-        const res = await fetch(GET_ITEM, { credentials: "include",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-        const data = await res.json();
-        if (res.ok) {
-          setUserData(data.items || []);
-        }
-      } catch (error) {
-        console.error("Could not load menu items:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchMenu();
-  }, []);
-
   function handleChange(e) {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   }
 
-  async function handleSubmit(e) {
+  function handleToggle(id, isChecked) {
+    setUserData((prev) =>
+      prev.map((item) =>
+        (item.id || item._id) === id
+          ? { ...item, status: isChecked ? "Available" : "Unavailable" }
+          : item
+      )
+    );
+  }
+
+  function handleSubmit(e) {
     e.preventDefault();
 
     if (
@@ -57,44 +47,17 @@ function Menu() {
       return;
     }
 
-    const payload = { ...formData, price: Number(formData.price), inStock: formData.status === "Available" };
-
-
-    const token = localStorage.getItem("token")
-    
-    try {
-      const res = await fetch(ADD_ITEM, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
-
-      
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.message || "Failed to add item");
-        return;
-      }
-
-      setUserData((prev) => [...prev, data.newItem]);
-
-      setFormData({
-        section: "",
-        itemName: "",
-        desc: "",
-        price: "",
-        status: "Available",
-        inStock: true
-      });
-      setAdd(false);
-    } catch (error) {
-      console.error("Error submitting item:", error);
-    }
+    setUserData((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        ...formData,
+        price: Number(formData.price),
+        inStock: formData.status === "Available",
+      },
+    ]);
+    setFormData({ section: "", itemName: "", desc: "", price: "", status: "Available", inStock: true });
+    setAdd(false);
   }
 
 
